@@ -1136,7 +1136,7 @@ test("legacy English story route redirects to the aligned Part II path", async (
     /\/up\/en\/threads\/part-2\/my-story\?from=legacy#narrative-boundary$/,
   );
   await expect(
-    page.getByRole("heading", { level: 1, name: "My Story: Failure, Recovery, and Starting Again" }),
+    page.getByRole("heading", { level: 1, name: "My Story: After Coming Home" }),
   ).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -1510,7 +1510,7 @@ test("home pages link to the reader guide", async ({ page }) => {
   await expect(page.locator('main a[href$="/reference/reading-map"], main a[href="./reference/reading-map"]').first()).toBeVisible();
 });
 
-test("home pages expose three problem-based entry paths", async ({ page }) => {
+test("home pages offer a story, a worked tool example, and a problem map", async ({ page }) => {
   for (const [width, route, language] of [
     [375, "./", "zh"],
     [1280, "./", "zh"],
@@ -1522,13 +1522,13 @@ test("home pages expose three problem-based entry paths", async ({ page }) => {
     const quickStart = page.locator(".quick-start");
     const heading = language === "zh" ? "先选一个入口，不必把整本书搬进今天" : "Choose one entrance; do not move the whole book into today";
     const skillsName = language === "zh" ? "先读序章：从一次坠落写起" : "Read the prologue: it begins with a fall";
-    const aiName = language === "zh" ? "先读我的故事" : "Read my story";
+    const toolkitName = language === "zh" ? "跟着案例走一遍工具箱" : "Follow a worked toolkit example";
     const rhythmName = language === "zh" ? "按眼前的问题进入" : "Enter by the problem in front of you";
     await expect(quickStart.getByRole("heading", { level: 2, name: heading })).toBeVisible();
     await expect(quickStart.locator(".quick-start-action")).toHaveCount(3);
     const destinations = [
       [skillsName, "./threads/part-0/prologue"],
-      [aiName, "./threads/part-2/my-story"],
+      [toolkitName, "./templates/toolkit-walkthrough"],
       [rhythmName, "./reference/reading-map"],
     ];
     for (const [name, href] of destinations) {
@@ -2103,18 +2103,16 @@ test("post-cycle chapter turns short-term effort into a long-term handover", asy
   await expect(enMain.getByRole("link", { name: "Weekly Review", exact: true })).toBeVisible();
 });
 
-test("afterword closes the book with a return path", async ({ page }) => {
+test("afterword closes the book with a return to ordinary life", async ({ page }) => {
   await page.goto("./threads/part-6/afterword");
   const zhMain = page.locator("main");
-  await expect(zhMain.getByRole("heading", { level: 2, name: "给未来的读者" })).toBeVisible();
-  await expect(zhMain.getByRole("link", { name: "工具箱总览", exact: true })).toBeVisible();
-  await expect(zhMain.getByRole("link", { name: "证据链模板", exact: true })).toBeVisible();
+  await expect(zhMain.getByRole("heading", { level: 1, name: "后记：来吃饭" })).toBeVisible();
+  await expect(zhMain.locator(".afterword-closing-theme")).toHaveText("回到老家以后，母亲每天在微信里发来一句：“来吃饭。”");
 
   await page.goto("./en/threads/part-6/afterword");
   const enMain = page.locator("main");
-  await expect(enMain.getByRole("heading", { level: 2, name: "To the Reader Ahead" })).toBeVisible();
-  await expect(enMain.getByRole("link", { name: "Toolkit Overview", exact: true })).toBeVisible();
-  await expect(enMain.getByRole("link", { name: "Evidence Chain Template", exact: true })).toBeVisible();
+  await expect(enMain.getByRole("heading", { level: 1, name: "Afterword: Come Eat" })).toBeVisible();
+  await expect(enMain.locator(".afterword-closing-theme")).toHaveText("After I returned to my hometown, my mother sent me one message each day on WeChat: “Come eat.”");
 });
 
 test("book boundary pagers follow the reading arc without duplicate manual navigation", async ({ page }) => {
@@ -2146,19 +2144,16 @@ test("book boundary pagers follow the reading arc without duplicate manual navig
   await expect(footer.locator(".pager-link.next")).toHaveAttribute("href", /\/(?:reference|templates|recent-updates)/);
 });
 
-test("prologue opens the story and points to recovery", async ({ page }) => {
+test("prologue distinguishes the book's origin from the story's return", async ({ page }) => {
   await page.goto("./threads/part-0/prologue");
   const zhMain = page.locator("main");
-  await expect(zhMain.getByRole("link", { name: "我的故事", exact: true }).first()).toBeVisible();
-  await expect(zhMain.getByRole("link", { name: "恢复篇", exact: true }).first()).toBeVisible();
-  await expect(zhMain.getByRole("link", { name: "如何读这本书", exact: true }).first()).toBeVisible();
-  await expect(zhMain.getByRole("link", { name: "阅读地图", exact: true }).first()).toBeVisible();
+  await expect(zhMain.getByRole("heading", { level: 1, name: "序章：深秋的一顿饭" })).toBeVisible();
+  await expect(zhMain.getByText("这间屋子，是我回望这段经历的起点。写这本书的起点，还要早五年。")).toBeVisible();
 
   await page.goto("./en/threads/part-0/prologue");
   const enMain = page.locator("main");
-  await expect(enMain.getByRole("link", { name: "My Story", exact: true }).first()).toBeVisible();
-  await expect(enMain.getByRole("link", { name: "Recovery", exact: true }).first()).toBeVisible();
-  await expect(enMain.getByRole("link", { name: "How to Read This Book", exact: true }).first()).toBeVisible();
+  await expect(enMain.getByRole("heading", { level: 1, name: "Prologue: A Meal in Late Autumn" })).toBeVisible();
+  await expect(enMain.getByText("This room is where my return to the story begins. The book itself began five years earlier.")).toBeVisible();
 });
 
 test("foundation chapters hand off to the shared evidence chain", async ({ page }) => {
